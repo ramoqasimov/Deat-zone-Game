@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0c0d" />
+    <title>DEAD ZONE 3D</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c0d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a3262a' stroke-width='3'/%3E%3Cpath d='M16 3v8M16 21v8M3 16h8M21 16h8' stroke='%23a3262a' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <canvas id="minimap" width="190" height="190"></canvas>
+      <div id="scope"><i></i><i></i></div>
+      <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+      <div id="hitmarker"><i></i><i></i></div>
+      <div id="damage"></div>
+
+      <div id="top-left">
+        <div class="big"><span data-i18n="hud.wave">Wave</span> <b id="h-wave">1</b></div>
+        <div class="small"><span data-i18n="hud.left">Zombies</span> <b id="h-left">0</b></div>
+      </div>
+      <div id="top-right">
+        <div class="small money"><span data-i18n="hud.money">Money</span> <b id="h-money">0</b></div>
+        <div class="small"><span data-i18n="hud.score">Score</span> <b id="h-score">0</b></div>
+        <div class="small"><span data-i18n="hud.kills">Kills</span> <b id="h-kills">0</b></div>
+      </div>
+
+      <div id="announce"></div>
+      <div id="prompt"></div>
+      <div id="cashpop"></div>
+      <div id="countdown"></div>
+
+      <div id="health">
+        <span class="label" data-i18n="hud.health">Health</span>
+        <div class="bar"><div id="health-fill"></div></div>
+        <b id="health-num">100</b>
+      </div>
+      <div id="loadout">
+        <div id="weapons">
+          <span class="slot" id="slot-0"><kbd>1</kbd><span id="slot-name-0"></span></span>
+          <span class="slot" id="slot-1"><kbd>2</kbd><span id="slot-name-1"></span></span>
+          <span class="slot" id="slot-2"><kbd>3</kbd><span id="slot-name-2"></span></span>
+        </div>
+        <div id="throwables">
+          <span class="th" id="th-grenade"><kbd>G</kbd><b id="t-g">2</b><span data-i18n="hud.grenade">Grenade</span></span>
+          <span class="th" id="th-molotov"><kbd>F</kbd><b id="t-m">1</b><span data-i18n="hud.molotov">Molotov</span></span>
+          <span class="th" id="th-flash"><kbd>T</kbd><span data-i18n="hud.flashlight">Flashlight</span></span>
+        </div>
+      </div>
+      <div id="ammo">
+        <div><b id="a-mag">30</b><span id="a-res">/ 120</span></div>
+        <em id="a-note"></em>
+      </div>
+    </div>
+
+    <!-- Menus -->
+    <div id="overlay">
+      <section id="p-main" class="panel main">
+        <div class="main-left">
+          <h1>DEAD ZONE</h1>
+          <p class="tag">3D</p>
+          <p id="best" class="muted"></p>
+          <button id="btn-play" class="btn primary" data-i18n="menu.play">Play</button>
+          <button id="btn-main-settings" class="btn" data-i18n="menu.settings">Settings</button>
+          <button id="btn-main-controls" class="btn" data-i18n="menu.controls">Controls</button>
+          <div class="lang-list"></div>
+        </div>
+        <div class="main-right">
+          <h2 data-i18n="menu.difficulty">Difficulty</h2>
+          <div id="diff-list"></div>
+          <p id="diff-desc" class="hint"></p>
+          <h2 data-i18n="menu.map">Map</h2>
+          <div id="map-list"></div>
+        </div>
+      </section>
+
+      <section id="p-controls" class="panel hidden">
+        <h1 class="small-title" data-i18n="menu.controls">Controls</h1>
+        <dl class="controls">
+          <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd data-i18n="ctl.move">Move</dd>
+          <dt><kbd data-i18n="key.mouse">Mouse</kbd></dt><dd data-i18n="ctl.aim">Aim</dd>
+          <dt><kbd data-i18n="key.click">Left click</kbd></dt><dd data-i18n="ctl.fire">Fire</dd>
+          <dt><kbd data-i18n="key.rclick">Right click</kbd></dt><dd data-i18n="ctl.aimdown">Aim down sights</dd>
+          <dt><kbd>Space</kbd></dt><dd data-i18n="ctl.jump">Jump</dd>
+          <dt><kbd>Shift</kbd></dt><dd data-i18n="ctl.sprint">Sprint</dd>
+          <dt><kbd>R</kbd></dt><dd data-i18n="ctl.reload">Reload</dd>
+          <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Q</kbd></dt><dd data-i18n="ctl.weapons">Switch weapon</dd>
+          <dt><kbd>E</kbd></dt><dd data-i18n="ctl.use">Open weapon chest</dd>
+          <dt><kbd>T</kbd></dt><dd data-i18n="ctl.flashlight">Flashlight on / off</dd>
+          <dt><kbd>M</kbd></dt><dd data-i18n="ctl.minimap">Show / hide minimap</dd>
+          <dt><kbd>G</kbd></dt><dd data-i18n="ctl.grenade">Throw grenade</dd>
+          <dt><kbd>F</kbd></dt><dd data-i18n="ctl.molotov">Throw molotov</dd>
+          <dt><kbd>Esc</kbd></dt><dd data-i18n="ctl.pause">Pause</dd>
+        </dl>
+        <div class="btn-row">
+          <button id="btn-controls-back" class="btn primary" data-i18n="settings.back">Back</button>
+        </div>
+      </section>
+
+      <section id="p-settings" class="panel hidden">
+        <h1 class="small-title" data-i18n="settings.title">Settings</h1>
+
+        <label class="row" for="s-sens">
+          <span data-i18n="settings.sensitivity">Mouse sensitivity</span>
+          <output id="s-sens-val">1.00</output>
+        </label>
+        <input id="s-sens" type="range" min="0.1" max="3" step="0.05" value="1" />
+        <p class="hint" data-i18n="settings.sensitivityHint"></p>
+
+        <label class="row" for="s-ads">
+          <span data-i18n="settings.adsSensitivity">Aim sensitivity (zoomed)</span>
+          <output id="s-ads-val">1.00</output>
+        </label>
+        <input id="s-ads" type="range" min="0.2" max="2" step="0.05" value="1" />
+        <p class="hint" data-i18n="settings.adsHint"></p>
+
+        <label class="row check" for="s-aimtoggle">
+          <input id="s-aimtoggle" type="checkbox" />
+          <span data-i18n="settings.aimToggle">Right click toggles aiming (instead of holding)</span>
+        </label>
+
+        <label class="row check" for="s-autoreload">
+          <input id="s-autoreload" type="checkbox" checked />
+          <span data-i18n="settings.autoReload">Reload automatically when the magazine is empty</span>
+        </label>
+
+        <label class="row check" for="s-invert">
+          <input id="s-invert" type="checkbox" />
+          <span data-i18n="settings.invertY">Invert vertical look</span>
+        </label>
+
+        <label class="row" for="s-fov">
+          <span data-i18n="settings.fov">Field of view</span>
+          <output id="s-fov-val">90</output>
+        </label>
+        <input id="s-fov" type="range" min="70" max="110" step="1" value="90" />
+
+        <label class="row" for="s-vol">
+          <span data-i18n="settings.volume">Volume</span>
+          <output id="s-vol-val">60</output>
+        </label>
+        <input id="s-vol" type="range" min="0" max="1" step="0.05" value="0.6" />
+
+        <div class="row"><span data-i18n="settings.language">Language</span></div>
+        <div class="lang-list"></div>
+
+        <div class="btn-row">
+          <button id="btn-set-back" class="btn primary" data-i18n="settings.back">Back</button>
+          <button id="btn-set-reset" class="btn" data-i18n="settings.reset">Reset to defaults</button>
+        </div>
+      </section>
+
+      <section id="p-pause" class="panel hidden">
+        <h1 class="small-title" data-i18n="pause.title">Paused</h1>
+        <p id="pause-msg" class="muted"></p>
+        <button id="btn-resume" class="btn primary" data-i18n="pause.resume">Resume</button>
+        <button id="btn-pause-settings" class="btn" data-i18n="pause.settings">Settings</button>
+        <button id="btn-pause-controls" class="btn" data-i18n="menu.controls">Controls</button>
+        <button id="btn-pause-menu" class="btn" data-i18n="pause.menu">Main menu</button>
+      </section>
+
+      <section id="p-over" class="panel hidden">
+        <h1 class="small-title danger" data-i18n="over.title">You died</h1>
+        <p id="over-best" class="badge hidden" data-i18n="over.newBest">New personal best</p>
+        <dl class="results">
+          <dt data-i18n="over.wave">Wave reached</dt><dd id="o-wave">0</dd>
+          <dt data-i18n="over.kills">Zombies killed</dt><dd id="o-kills">0</dd>
+          <dt data-i18n="over.score">Score</dt><dd id="o-score">0</dd>
+          <dt data-i18n="over.time">Time survived</dt><dd id="o-time">0:00</dd>
+        </dl>
+        <button id="btn-retry" class="btn primary" data-i18n="over.retry">Try again</button>
+        <button id="btn-over-menu" class="btn" data-i18n="over.menu">Main menu</button>
+      </section>
+    </div>
+
+    <div id="fatal" class="hidden"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
